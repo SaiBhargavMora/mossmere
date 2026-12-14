@@ -21,6 +21,7 @@ import {memoryCode,canRevisit,historyPanel} from './memories.js'
 import {Watch} from './watch.js'
 import {Aperture,SkipForward,SkipBack,Bookmark,Shuffle,ListVideo} from 'lucide'
 import {livesPanel,lifeSummary} from './livesPanel.js'
+import {talesPanel,mindsPanel,innerLife} from './talesPanel.js'
 import {portPanel} from './portPanel.js'
 import {makePerson} from './actors.js'
 import {depthPanel,roomIcon,expeditions} from './depthPanel.js'
@@ -124,6 +125,7 @@ export class Interface {
          <button data-act="economy">${icon('Coins',16)}Economy</button>
          <button data-act="relationships" aria-label="Relationships">${icon('Heart',16)}Bonds</button>
          <button data-act="legends">${icon('Sparkles',16)}Legends</button>
+         <button data-act="tales" data-tip="Living stories · W">${icon('BookHeart',16)}Stories</button>
        </nav>
     </section>
     <div class="plaque clock"><button id="sky" data-act="environment" aria-label="Seasons, river and woodland"></button><div class="speeds">${button('pause','Pause','Pause time')}<button aria-label="Normal speed" data-act="speed:1">1×</button><button aria-label="Double speed" data-act="speed:2">2×</button><button aria-label="Quadruple speed" data-act="speed:4">4×</button><button aria-label="Twelve times speed" data-act="speed:12" data-tip="12× · Four seconds per day">12×</button></div><button class="years" data-act="timelapse" data-tip="Watch three years pass · Y" aria-label="Time-lapse">${icon('Hourglass',15)}<span>Years</span></button></div>
@@ -153,7 +155,7 @@ export class Interface {
        if(['ArrowLeft','ArrowRight'].includes(e.code)){e.preventDefault();world.vistas.turn(e.code==='ArrowLeft'?125:-125);return}
        if(['BracketLeft','BracketRight'].includes(e.code)){e.preventDefault();this.action('viewStep:'+(e.code==='BracketLeft'?'prev':'next'));return}
      }
-     const action=({KeyA:'sky',KeyU:world.atSea?'descend':'dive',KeyQ:'guilds',KeyY:'timelapse',KeyO:'moments',KeyK:'postcard',KeyV:world.vistas.active?'surface':'vista:shore',KeyJ:'atlas',Space:'pause',Digit1:'speed:1',Digit2:'speed:2',Digit3:'speed:4',Digit4:'speed:12',KeyF:'watch',KeyI:world.room?'surface':'enter:inn',KeyG:'workshops',KeyN:'wilds',KeyT:'festivals',KeyD:world.below?'surface':'descend',KeyP:'port',KeyS:'lives',KeyM:'audio',KeyH:'hide',KeyR:'reset',KeyC:'journal',KeyE:'economy',KeyB:'relationships',KeyL:'legends',Equal:'zoomIn',Minus:'zoomOut'})[e.code]
+     const action=({KeyA:'sky',KeyU:world.atSea?'descend':'dive',KeyQ:'guilds',KeyY:'timelapse',KeyO:'moments',KeyK:'postcard',KeyV:world.vistas.active?'surface':'vista:shore',KeyJ:'atlas',Space:'pause',Digit1:'speed:1',Digit2:'speed:2',Digit3:'speed:4',Digit4:'speed:12',KeyF:'watch',KeyI:world.room?'surface':'enter:inn',KeyG:'workshops',KeyN:'wilds',KeyT:'festivals',KeyD:world.below?'surface':'descend',KeyP:'port',KeyS:'lives',KeyM:'audio',KeyH:'hide',KeyR:'reset',KeyC:'journal',KeyE:'economy',KeyB:'relationships',KeyL:'legends',KeyW:'tales',Equal:'zoomIn',Minus:'zoomOut'})[e.code]
      if(world.room&&!this.watch.live&&['BracketLeft','BracketRight'].includes(e.code)){e.preventDefault();this.action('adjacent:'+(e.code==='BracketLeft'?'prev':'next'));return}
      if(this.watch.live&&e.code==='ArrowRight'){e.preventDefault();this.watch.next();return}
      if(action && !(e.code==='Space'&&e.target.tagName==='BUTTON')){e.preventDefault();this.action(action)}
@@ -557,6 +559,10 @@ export class Interface {
      ;({title,sub,html}=calendarPanel(t,id,helpers))
    }else if(view==='wilds'||view==='herd'){
      ;({title,sub,html}=wildsPanel(t,id,helpers,view))
+   }else if(view==='tales'||view==='tale'){
+     ;({title,sub,html}=talesPanel(t,view==='tale'?id:null,helpers))
+   }else if(view==='minds'){
+     ;({title,sub,html}=mindsPanel(t,helpers))
    }else if(view==='lives'){
      ;({title,sub,html}=livesPanel(t,id,helpers))
    }else if(['port','ship','harbour'].includes(view)){
@@ -609,7 +615,7 @@ export class Interface {
      title=escape(t.name);sub=date(c)+' · '+t.weather
      html=stat('Population',t.population+' / '+t.capacity)+stat('Happiness',t.happiness+'%')+stat('Adventures completed',t.expeditions)
        +titleLine('Beyond the old town')+item('sky','Wind','The sky post',escape(t.sky.active?t.sky.name+' over the valley':'The high mooring'))+item('repairs','Hammer','The roof builders','Raid damage, repairs and new landmarks')+item('dive','Ship','The Sunless Sea','Board the ferry · U')+item('guilds','Spool','Guilds & apprentices','Explore the district halls · Q')+denLinks(t,helpers,this.world)
-       +titleLine('In the valley')+item('timelapse:town','Hourglass','Watch three years pass','See the same place each morning in a separate replay')+item('quarters','LandPlot','New districts','From the first scaffold to the last spire')+item('saga:magic','WandSparkles','The four schools','Replay the first spells of four apprentices')+item('atlas','Compass','Valley atlas','Twelve views and a walk through town')+directory(t,helpers)+item('rooms','DoorOpen','Inside the buildings','Visit homes, workshops and public rooms')+item('workshops','Hammer','Workshops','Production, commissions and apprentices')+item('festivals','CalendarDays','Festival calendar','Customs and celebrations')+item('wilds','Bird','Wetland families','Nests, migrations and wardens')+titleLine('Town records')+item('lives','BookHeart','Town stories','Promises, hardships and legacies')+item('port','Anchor','Harbour','Shipping, construction and trade')+item('depths','Landmark','Ruins below','Expeditions, chambers and relics')+item('people','UsersRound','Townsfolk',t.population+' residents')+item('relationships','Heart','Relationships','Family, friendships and rivalries')+item('legends','Sparkles','Legends','Bestiary, magic and quests')+item('buildings','House','Buildings',t.buildings.length+' places')+item('economy','Coins','Economy','Harvests, trade and upkeep')
+       +titleLine('In the valley')+item('timelapse:town','Hourglass','Watch three years pass','See the same place each morning in a separate replay')+item('quarters','LandPlot','New districts','From the first scaffold to the last spire')+item('saga:magic','WandSparkles','The four schools','Replay the first spells of four apprentices')+item('atlas','Compass','Valley atlas','Twelve views and a walk through town')+directory(t,helpers)+item('rooms','DoorOpen','Inside the buildings','Visit homes, workshops and public rooms')+item('workshops','Hammer','Workshops','Production, commissions and apprentices')+item('festivals','CalendarDays','Festival calendar','Customs and celebrations')+item('wilds','Bird','Wetland families','Nests, migrations and wardens')+titleLine('Town records')+item('tales','BookHeart','Living stories','Dramas that grow out of the simulation · W')+item('lives','BookHeart','Town stories','Promises, hardships and legacies')+item('port','Anchor','Harbour','Shipping, construction and trade')+item('depths','Landmark','Ruins below','Expeditions, chambers and relics')+item('people','UsersRound','Townsfolk',t.population+' residents')+item('relationships','Heart','Relationships','Family, friendships and rivalries')+item('legends','Sparkles','Legends','Bestiary, magic and quests')+item('buildings','House','Buildings',t.buildings.length+' places')+item('economy','Coins','Economy','Harvests, trade and upkeep')
        +item('orchard','Sprout','Cottage orchards','Family trees, keepers and gifts')
        +item('environment','Leaf','Environment','Seasons, woodland, water and pollution')+item('region','Map','The surrounding realm','Settlements, alliances and trade')+item('adventure','Swords','Beyond the walls',t.heroes.length+' visiting parties')+item('journal','BookOpen','Town chronicle')+item('blessings','Sparkles','Blessings')+item('guide','Compass','Field guide')
    }else if(view==='people'){
@@ -711,6 +717,7 @@ export class Interface {
        html+=craftSummary(t,p,helpers)
        for(const f of t.wilds.families)if(f.keeperId===p.id)html+=item('herd:'+f.id,'Bird',escape(f.name),'Keeper of the flock')
        html+=lifeSummary(t,p,helpers)
+       html+=innerLife(t,p,helpers)
        if(p.heroRelations?.length)html+=titleLine('Visiting adventurers')+p.heroRelations.map(r=>item('adventurer:'+r.id,'Swords',escape(r.name),r.type+' · '+sign(r.score))).join('')
        html+=titleLine('Relationships')+item('relationships:'+p.id,'Heart','Explore connections','Friends, family and rivals')+(p.relations.map(r=>personLink(villager(r.id),r.type)).join('')||'<p>Still getting to know the neighbours.</p>')
        html+=connections(t,p,helpers)

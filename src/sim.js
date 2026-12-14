@@ -14,6 +14,8 @@ import {ensureCalendar,calendarStep} from './calendarLife.js'
 import {forecast,ensureClimate,climateStep} from './climate.js'
 import {ensureDepths, preferredCompany, enlist, startDelve, advanceDepths, duty, leaveTown, standDown} from './delves.js'
 import {ensureLives,livesStep} from './lives.js'
+import {psycheStep} from './psyche.js'
+import {talesStep} from './tales.js'
 import {ensurePort,portStep} from './seafaring.js'
 import {ensureEcology,moveIn,raidImpact,riverDay} from './ecology.js'
 import { encounter } from './species.js'
@@ -1298,6 +1300,9 @@ function step(t) {
   portStep(t,hour,{record,post})
   if(!t.rebuilding)wildStep(t,hour,{record,post,connect})
   livesStep(t,hour,{record,connect,post})
+  // Inner lives and emergent tales only read the town and write their own state.
+  psycheStep(t,hour)
+  talesStep(t,hour)
   if(!t.rebuilding){
     workshopStep(t,hour,{record,connect,post})
     calendarStep(t,hour,{record,connect,post})
